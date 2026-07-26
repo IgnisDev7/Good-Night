@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Good Night 🌙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#050a1f;
+    --sky-mid:#0d1640;
+    --sky-low:#1c2a5e;
+    --moon-glow:#ffe9a8;
+    --star:#fff6da;
+    --gold:#f2cf7e;
+    --blush:#ff8fab;
+    --glass-bg:rgba(255,255,255,0.07);
+    --glass-border:rgba(255,255,255,0.22);
+    --text-soft:#eef1fb;
+    --text-dim:#aab2d6;
+    --firefly:#c9ff9e;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    overflow:hidden;
+    font-family:'Quicksand',sans-serif;
+    color:var(--text-soft);
+    background:var(--sky-top);
+  }
+  #scene{
+    position:relative; width:100vw; height:100vh; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 120%, var(--sky-low) 0%, var(--sky-mid) 45%, var(--sky-top) 100%);
+    transition:filter 2.2s ease, background 2.2s ease;
+  }
+
+  /* ---------- STARS ---------- */
+  #star-field{ position:absolute; inset:0; transition:opacity 3s ease; }
+  .star{
+    position:absolute; border-radius:50%;
+    background:var(--star);
+    box-shadow:0 0 6px var(--star);
+    animation:twinkle var(--dur,3s) ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+  }
+  .star.wish{ cursor:pointer; }
+  .star.wish:hover{ transform:scale(1.6); }
+  @keyframes twinkle{
+    0%,100%{ opacity:.25; transform:scale(1); }
+    50%{ opacity:1; transform:scale(1.3); }
+  }
+
+  /* ---------- SHOOTING STAR ---------- */
+  .shooting-star{
+    position:absolute; width:2px; height:2px; background:#fff; border-radius:50%;
+    box-shadow:0 0 6px 2px #fff;
+    top:var(--sy); left:var(--sx);
+    animation:shoot 1.4s linear forwards;
+  }
+  .shooting-star::before{
+    content:''; position:absolute; top:50%; left:50%; width:130px; height:1px;
+    background:linear-gradient(90deg, rgba(255,255,255,0.9), transparent);
+    transform:translateY(-50%) rotate(180deg);
+  }
+  @keyframes shoot{
+    0%{ transform:translate(0,0); opacity:1; }
+    100%{ transform:translate(-420px,240px); opacity:0; }
+  }
+
+  /* ---------- CLOUDS ---------- */
+  .cloud{
+    position:absolute; background:rgba(255,255,255,0.05);
+    border-radius:50%; filter:blur(6px);
+    animation:drift linear infinite;
+  }
+  @keyframes drift{
+    from{ transform:translateX(-10vw); }
+    to{ transform:translateX(110vw); }
+  }
+
+  /* ---------- REAL MOON ---------- */
+  #moon-wrap{
+    position:absolute; top:8%; left:-15%;
+    animation:moon-cross 100s linear infinite;
+    z-index:2; transition:transform 2.4s ease, top 2.4s ease, left 2.4s ease;
+  }
+  @keyframes moon-cross{
+    0%{ left:-15%; top:14%; }
+    50%{ left:50%; top:4%; }
+    100%{ left:115%; top:14%; }
+  }
+  #moon{
+    width:120px; height:120px; border-radius:50%;
+    object-fit: cover;
+    box-shadow: 0 0 40px 14px var(--moon-glow), 0 0 90px 40px rgba(255,233,168,0.35);
+    display: block;
+  }
+  #moon-wrap.zoomed{
+    left:50% !important; top:38% !important;
+    transform:translate(-50%,-50%) scale(3.4);
+    animation:none;
+  }
+
+  /* ---------- MEMORY FRAME ---------- */
+  #memory-frame{
+    position:absolute; top:calc(8% + 140px); left:-15%;
+    width:78px; height:78px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.35);
+    box-shadow:0 0 18px rgba(255,255,255,0.25);
+    overflow:hidden; z-index:2;
+    animation:moon-cross 100s linear infinite;
+    animation-delay:0s;
+    opacity:.85;
+    background:radial-gradient(circle, #3a4a86 0%, #1c2456 100%);
+    transition:opacity 2s ease;
+  }
+  #memory-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* ---------- FIREFLIES ---------- */
+  .firefly{
+    position:absolute; width:5px; height:5px; border-radius:50%;
+    background:var(--firefly);
+    box-shadow:0 0 8px 3px var(--firefly);
+    animation:fly var(--fdur,8s) ease-in-out infinite, glow var(--gdur,2s) ease-in-out infinite;
+  }
+  @keyframes glow{ 0%,100%{ opacity:.15; } 50%{ opacity:1; } }
+  @keyframes fly{
+    0%{ transform:translate(0,0); }
+    25%{ transform:translate(var(--x1),var(--y1)); }
+    50%{ transform:translate(var(--x2),var(--y2)); }
+    75%{ transform:translate(var(--x3),var(--y3)); }
+    100%{ transform:translate(0,0); }
+  }
+
+  /* ---------- TOP BAR: clock + weather ---------- */
+  #top-bar{
+    position:absolute; top:22px; right:26px; z-index:6;
+    text-align:right; opacity:0; transition:opacity 1.5s ease;
+  }
+  #top-bar.show{ opacity:1; }
+  #clock{
+    font-family:'JetBrains Mono',monospace; font-size:26px; letter-spacing:1px;
+    color:var(--text-soft); text-shadow:0 0 12px rgba(255,255,255,0.25);
+  }
+  #date-line{ font-size:13px; color:var(--text-dim); margin-top:2px; }
+  #weather{
+    margin-top:10px; padding:8px 12px; border-radius:14px;
+    background:var(--glass-bg); border:1px solid var(--glass-border);
+    backdrop-filter:blur(10px); font-size:12.5px; color:var(--text-dim);
+    cursor:pointer; user-select:none;
+  }
+  #weather b{ color:var(--text-soft); font-size:14px; }
+
+  /* ---------- GATE (name entry) ---------- */
+  #gate{
+    position:absolute; inset:0; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(3,6,20,0.55); backdrop-filter:blur(6px);
+    transition:opacity 1s ease;
+  }
+  #gate .card{
+    background:var(--glass-bg); border:1px solid var(--glass-border);
+    backdrop-filter:blur(18px); border-radius:22px; padding:34px 30px;
+    max-width:340px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  #gate h1{ font-family:'Playfair Display',serif; font-weight:600; font-size:26px; margin:0 0 8px; }
+  #gate p{ font-size:13.5px; color:var(--text-dim); margin:0 0 18px; }
+  #name-input{
+    width:100%; padding:10px 14px; border-radius:12px; border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.08); color:var(--text-soft); font-family:'Quicksand',sans-serif;
+    font-size:15px; margin-bottom:14px; outline:none;
+  }
+  #name-input::placeholder{ color:var(--text-dim); }
+  .btn{
+    font-family:'Quicksand',sans-serif; font-weight:600; font-size:14px;
+    border:none; border-radius:14px; padding:11px 20px; cursor:pointer;
+    background:linear-gradient(135deg, var(--blush), var(--gold)); color:#241226;
+    box-shadow:0 8px 20px rgba(255,143,171,0.25);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(255,143,171,0.35); }
+  .btn.ghost{
+    background:var(--glass-bg); color:var(--text-soft); border:1px solid var(--glass-border);
+    box-shadow:none;
+  }
+
+  /* ---------- MAIN POPUP ---------- */
+  #popup{
+    position:absolute; left:50%; top:52%; transform:translate(-50%,-50%);
+    width:min(420px, 86vw);
+    background:var(--glass-bg); border:1px solid var(--glass-border);
+    backdrop-filter:blur(20px) saturate(140%);
+    border-radius:26px; padding:34px 30px 28px;
+    box-shadow:0 25px 70px rgba(0,0,0,0.4);
+    opacity:0; pointer-events:none; transition:opacity 1.4s ease;
+    z-index:10;
+  }
+  #popup.show{ opacity:1; pointer-events:auto; }
+  #popup h2{
+    font-family:'Playfair Display',serif; font-weight:600; font-style:italic;
+    font-size:24px; margin:0 0 14px; color:var(--gold);
+  }
+  #popup-body{
+    font-size:15px; line-height:1.75; color:var(--text-soft); min-height:118px;
+    white-space:pre-line;
+  }
+  #popup-body .cursor{ display:inline-block; width:2px; background:var(--gold); animation:blink 1s step-end infinite; margin-left:2px; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  #popup .sign{ margin-top:14px; font-size:14px; color:var(--blush); font-weight:600; }
+
+  /* ---------- MUSIC TOGGLE ---------- */
+  #music-bar{
+    position:absolute; bottom:26px; left:26px; z-index:6;
+    display:flex; gap:8px; opacity:0; transition:opacity 1.5s ease;
+  }
+  #music-bar.show{ opacity:1; }
+  .m-btn{
+    background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(10px);
+    color:var(--text-dim); border-radius:12px; padding:8px 12px; font-size:12.5px;
+    cursor:pointer; transition:all .2s ease; font-family:'Quicksand',sans-serif;
+  }
+  .m-btn.active{ background:linear-gradient(135deg, var(--blush), var(--gold)); color:#241226; border-color:transparent; }
+  #vol-wrap{
+    display:flex; align-items:center; gap:6px;
+    background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(10px);
+    border-radius:12px; padding:8px 12px;
+  }
+  #vol-wrap span{ font-size:13px; }
+  #vol-slider{
+    -webkit-appearance:none; appearance:none; width:70px; height:3px; border-radius:2px;
+    background:rgba(255,255,255,0.25); outline:none; cursor:pointer;
+  }
+  #vol-slider::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:12px; height:12px; border-radius:50%;
+    background:var(--gold); cursor:pointer; box-shadow:0 0 6px rgba(242,207,126,0.7);
+  }
+  #vol-slider::-moz-range-thumb{
+    width:12px; height:12px; border-radius:50%; border:none;
+    background:var(--gold); cursor:pointer; box-shadow:0 0 6px rgba(242,207,126,0.7);
+  }
+
+  /* ---------- BOTTOM RIGHT: heart + daily surprise + goodnight ---------- */
+  #action-bar{
+    position:absolute; bottom:26px; right:26px; z-index:6;
+    display:flex; flex-direction:column; align-items:flex-end; gap:10px;
+    opacity:0; transition:opacity 1.5s ease;
+  }
+  #action-bar.show{ opacity:1; }
+  #heart-btn{ font-family:'Quicksand',sans-serif; }
+  .heart-msg{
+    font-size:12.5px; color:var(--blush); margin-top:2px; opacity:0; transition:opacity .6s ease;
+  }
+  .heart-msg.show{ opacity:1; }
+
+  .heart-particle{
+    position:fixed; font-size:18px; pointer-events:none; z-index:80;
+    animation:floatUp 1.6s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{ transform:translate(0,0) scale(0.6); opacity:1; }
+    100%{ transform:translate(var(--hx),-160px) scale(1.2); opacity:0; }
+  }
+
+  #toast{
+    position:absolute; left:50%; bottom:100px; transform:translateX(-50%) translateY(10px);
+    background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(14px);
+    padding:12px 20px; border-radius:16px; font-size:14px; color:var(--text-soft);
+    opacity:0; transition:opacity .5s ease, transform .5s ease; z-index:30; max-width:80vw; text-align:center;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- END SCREEN ---------- */
+  #end-overlay{
+    position:absolute; inset:0; background:#000; opacity:0; pointer-events:none;
+    transition:opacity 2.4s ease; z-index:100;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+  }
+  #end-overlay.show{ opacity:1; pointer-events:auto; }
+  #end-overlay .msg{
+    font-family:'Playfair Display',serif; font-style:italic; font-size:30px; color:var(--gold);
+    opacity:0; transition:opacity 2s ease 1.6s;
+    line-height:1.6;
+  }
+  #end-overlay.show .msg{ opacity:1; }
+  #end-overlay .msg span{ display:block; font-family:'Quicksand',sans-serif; font-style:normal; font-size:14px; color:var(--text-dim); margin-top:10px; }
+
+  @media (max-width:560px){
+    #popup{ padding:26px 20px; }
+    #music-bar{ flex-wrap:wrap; max-width:60vw; }
+    #top-bar{ right:14px; }
+    #action-bar{ right:14px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="scene">
+  <div id="star-field"></div>
+  <div id="clouds"></div>
+  <div id="fireflies"></div>
+
+  <!-- REAL MOON IMAGE -->
+  <div id="moon-wrap">
+    <img id="moon" src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=400&h=400&fit=crop" alt="Real Moon" />
+  </div>
+  
+  <div id="memory-frame">
+    <img src="https://cdn.pixabay.com/photo/2019/07/10/00/42/full-moon-4327672_1280.jpg" alt="memory frame" />
+  </div>
+
+  <div id="top-bar">
+    <div id="clock">--:--</div>
+    <div id="date-line">-- , -- --</div>
+    <div id="weather" title="Click to switch view">🌤️ 28°C<br><span style="font-size:11.5px;">Perfect weather for a cozy sleep.</span></div>
+  </div>
+
+  <div id="popup">
+    <h2 id="popup-title">🌙 Good Night, Friend</h2>
+    <div id="popup-body"></div>
+    <div class="sign">Sweet Dreams 💖</div>
+  </div>
+
+  <div id="music-bar">
+    <button class="m-btn" data-track="rain">🔊 Rain</button>
+    <button class="m-btn" data-track="piano">🎹 Piano</button>
+    <button class="m-btn" data-track="ocean">🌊 Ocean</button>
+    <button class="m-btn active" data-track="mute">🔇 Mute</button>
+    <div id="vol-wrap"><span>🔈</span><input type="range" id="vol-slider" min="0" max="100" value="35"><span>🔉</span></div>
+  </div>
+
+  <div id="action-bar">
+    <button class="btn" id="heart-btn">💖 Tap Before Sleeping</button>
+    <div class="heart-msg" id="heart-msg">Always keep smiling 😊</div>
+    <button class="btn ghost" id="surprise-btn">🎁 Daily Surprise</button>
+    <button class="btn" id="goodnight-btn">Good Night 🌙</button>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="gate">
+    <div class="card">
+      <h1>🌙 Good Night</h1>
+      <p>Who's this sleepy little message for?</p>
+      <input type="text" id="name-input" placeholder="Their name..." maxlength="24" />
+      <br>
+      <button class="btn" id="begin-btn">Begin ✨</button>
+    </div>
+  </div>
+
+  <div id="end-overlay">
+    <div class="msg">Sweet Dreams 🌙<span>See you tomorrow...</span></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= STARS ================= */
+  const starField = document.getElementById('star-field');
+  const wishMessages = [
+    "⭐ Believe in yourself.",
+    "⭐ You deserve happiness.",
+    "⭐ Sleep peacefully.",
+    "⭐ Tomorrow is your day.",
+    "⭐ Never stop smiling.",
+    "⭐ You are enough, just as you are.",
+    "⭐ Rest well — you earned it.",
+    "⭐ Someone out there is grateful for you."
+  ];
+  const NUM_STARS = 140;
+  const wishStarIndexes = new Set();
+  while(wishStarIndexes.size < 10){
+    wishStarIndexes.add(Math.floor(Math.random()*NUM_STARS));
+  }
+  for(let i=0;i<NUM_STARS;i++){
+    const s = document.createElement('div');
+    const size = (Math.random()*2 + 1).toFixed(1);
+    s.className = 'star';
+    s.style.left = (Math.random()*100)+'vw';
+    s.style.top = (Math.random()*70)+'vh';
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.setProperty('--dur', (2 + Math.random()*3.5).toFixed(2)+'s');
+    s.style.setProperty('--delay', (Math.random()*4).toFixed(2)+'s');
+    if(wishStarIndexes.has(i)){
+      s.classList.add('wish');
+      s.style.width = '4px'; s.style.height = '4px';
+      s.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        showToast(wishMessages[Math.floor(Math.random()*wishMessages.length)]);
+      });
+    }
+    starField.appendChild(s);
+  }
+
+  /* shooting star every 15s */
+  function spawnShootingStar(){
+    const st = document.createElement('div');
+    st.className = 'shooting-star';
+    st.style.setProperty('--sx', (40+Math.random()*40)+'vw');
+    st.style.setProperty('--sy', (Math.random()*30)+'vh');
+    document.getElementById('scene').appendChild(st);
+    setTimeout(()=> st.remove(), 1500);
+  }
+  setInterval(spawnShootingStar, 15000);
+  setTimeout(spawnShootingStar, 2000);
+
+  /* ================= CLOUDS ================= */
+  const cloudsWrap = document.getElementById('clouds');
+  for(let i=0;i<5;i++){
+    const c = document.createElement('div');
+    c.className='cloud';
+    const w = 120+Math.random()*160, h = w*0.35;
+    c.style.width=w+'px'; c.style.height=h+'px';
+    c.style.top = (5+Math.random()*30)+'vh';
+    c.style.animationDuration = (40+Math.random()*40)+'s';
+    c.style.animationDelay = (-Math.random()*40)+'s';
+    cloudsWrap.appendChild(c);
+  }
+
+  /* ================= FIREFLIES ================= */
+  const fireflyWrap = document.getElementById('fireflies');
+  for(let i=0;i<16;i++){
+    const f = document.createElement('div');
+    f.className='firefly';
+    f.style.left = (Math.random()*100)+'vw';
+    f.style.top = (40+Math.random()*55)+'vh';
+    f.style.setProperty('--fdur', (6+Math.random()*8).toFixed(1)+'s');
+    f.style.setProperty('--gdur', (1.5+Math.random()*2).toFixed(1)+'s');
+    f.style.setProperty('--x1', (Math.random()*140-70)+'px');
+    f.style.setProperty('--y1', (Math.random()*100-50)+'px');
+    f.style.setProperty('--x2', (Math.random()*140-70)+'px');
+    f.style.setProperty('--y2', (Math.random()*100-50)+'px');
+    f.style.setProperty('--x3', (Math.random()*140-70)+'px');
+    f.style.setProperty('--y3', (Math.random()*100-50)+'px');
+    fireflyWrap.appendChild(f);
+  }
+
+  /* ================= CLOCK + DATE ================= */
+  function pad(n){ return n<10 ? '0'+n : n; }
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function tickClock(){
+    const now = new Date();
+    let h = now.getHours(); const ampm = h>=12?'PM':'AM';
+    h = h%12; if(h===0) h=12;
+    document.getElementById('clock').textContent = `${pad(h)}:${pad(now.getMinutes())} ${ampm}`;
+    document.getElementById('date-line').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+  }
+  tickClock(); setInterval(tickClock, 1000);
+
+  /* ================= WEATHER TOGGLE (demo) ================= */
+  const weatherEl = document.getElementById('weather');
+  const weatherStates = [
+    { html:'🌤️ 28°C<br><span style="font-size:11.5px;">Perfect weather for a cozy sleep.</span>' },
+    { html:'🌧️ Rain outside...<br><span style="font-size:11.5px;">Perfect time to sleep.</span>' }
+  ];
+  let wIdx = 0;
+  weatherEl.addEventListener('click', ()=>{
+    wIdx = (wIdx+1)%weatherStates.length;
+    weatherEl.innerHTML = weatherStates[wIdx].html;
+  });
+
+  /* ================= DAILY SURPRISE ================= */
+  const dailyMessages = {
+    Sunday:"A slow, easy Sunday deserves a peaceful goodnight.",
+    Monday:"May your Monday begin with happiness.",
+    Tuesday:"Another chance to shine.",
+    Wednesday:"Halfway there — rest up for the rest of the week.",
+    Thursday:"Almost there. Sleep well tonight.",
+    Friday:"You made it through the week. Well done.",
+    Saturday:"No alarms tomorrow — dream a little longer."
+  };
+  document.getElementById('surprise-btn').addEventListener('click', ()=>{
+    const d = days[new Date().getDay()];
+    showToast(`🎁 ${dailyMessages[d]}`);
+  });
+
+  function showToast(text){
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> t.classList.remove('show'), 2800);
+  }
+
+  /* ================= GATE + TYPING POPUP ================= */
+  let FRIEND_NAME = "Friend";
+  const gate = document.getElementById('gate');
+  const nameInput = document.getElementById('name-input');
+  document.getElementById('begin-btn').addEventListener('click', beginScene);
+  nameInput.addEventListener('keydown', e=>{ if(e.key==='Enter') beginScene(); });
+
+  function beginScene(){
+    const val = nameInput.value.trim();
+    if(val) FRIEND_NAME = val;
+    document.getElementById('popup-title').textContent = `🌙 Good Night, ${FRIEND_NAME}`;
+    gate.style.opacity = '0';
+    setTimeout(()=> gate.style.display='none', 1000);
+
+    document.getElementById('top-bar').classList.add('show');
+    document.getElementById('music-bar').classList.add('show');
+    document.getElementById('action-bar').classList.add('show');
+    document.getElementById('popup').classList.add('show');
+
+    typeMessage();
+    setTrack('rain');
+  }
+
+  function typeMessage(){
+    const fullText = `Hey ${FRIEND_NAME}...\nHope your day was wonderful.\nLeave all your worries here,\ntomorrow is a fresh beginning.`;
+    const el = document.getElementById('popup-body');
+    el.innerHTML = '';
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.textContent = '\u00A0';
+    let i = 0;
+    const textNode = document.createTextNode('');
+    el.appendChild(textNode);
+    el.appendChild(cursor);
+    const timer = setInterval(()=>{
+      textNode.textContent += fullText[i];
+      i++;
+      if(i>=fullText.length){ clearInterval(timer); }
+    }, 32);
+  }
+
+  /* ================= HEART BUTTON ================= */
+  const heartBtn = document.getElementById('heart-btn');
+  const heartMsg = document.getElementById('heart-msg');
+  heartBtn.addEventListener('click', ()=>{
+    const rect = heartBtn.getBoundingClientRect();
+    for(let i=0;i<10;i++){
+      const h = document.createElement('div');
+      h.className = 'heart-particle';
+      h.textContent = '❤️';
+      h.style.left = (rect.left + rect.width/2)+'px';
+      h.style.top = (rect.top)+'px';
+      h.style.setProperty('--hx', (Math.random()*160-80)+'px');
+      h.style.animationDelay = (Math.random()*0.3)+'s';
+      document.body.appendChild(h);
+      setTimeout(()=> h.remove(), 2000);
+    }
+    heartMsg.classList.add('show');
+    clearTimeout(heartMsg._t);
+    heartMsg._t = setTimeout(()=> heartMsg.classList.remove('show'), 4000);
+  });
+
+  /* ================= AMBIENT MUSIC ENGINE ================= */
+  const REAL_FILES = {
+    rain:  'sounds/rain.mp3',
+    ocean: 'sounds/ocean.mp3',
+    piano: 'sounds/piano.mp3'
+  };
+
+  let actx = null;
+  let masterGain = null;
+  let currentTrack = 'mute';
+  let synthNodes = [];      
+  let pianoTimer = null;
+  let realAudioEls = {};    
+  let volume = 0.35;
+
+  function ensureCtx(){
+    if(!actx){
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = actx.createGain();
+      masterGain.gain.value = volume;
+      masterGain.connect(actx.destination);
+    }
+    if(actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function fadeGainTo(gainNode, target, seconds){
+    const ctx = ensureCtx();
+    const now = ctx.currentTime;
+    gainNode.gain.cancelScheduledValues(now);
+    gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+    gainNode.gain.linearRampToValueAtTime(target, now + seconds);
+  }
+
+  function stopSynth(fadeSeconds){
+    const nodesToKill = synthNodes;
+    synthNodes = [];
+    if(pianoTimer){ clearInterval(pianoTimer); pianoTimer = null; }
+    if(nodesToKill.length){
+      const wrapperGain = nodesToKill.find(n => n._isWrapperGain);
+      if(wrapperGain){ fadeGainTo(wrapperGain, 0.0001, fadeSeconds); }
+      setTimeout(()=>{
+        nodesToKill.forEach(n=>{ try{ n.stop && n.stop(); n.disconnect && n.disconnect(); }catch(e){} });
+      }, fadeSeconds*1000 + 60);
+    }
+  }
+
+  function stopAllRealAudio(fadeSeconds){
+    Object.values(realAudioEls).forEach(audio=>{
+      if(!audio.paused){
+        const startVol = audio.volume;
+        const steps = 12;
+        let i = 0;
+        const iv = setInterval(()=>{
+          i++;
+          audio.volume = Math.max(0, startVol * (1 - i/steps));
+          if(i>=steps){ clearInterval(iv); audio.pause(); }
+        }, (fadeSeconds*1000)/steps);
+      }
+    });
+  }
+
+  function makeNoiseBuffer(ctx, seconds){
+    const bufferSize = (seconds||2)*ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0;
+    for(let i=0;i<bufferSize;i++){
+      const white = Math.random()*2-1;
+      lastOut = (lastOut + 0.02*white) / 1.02;
+      data[i] = lastOut * 3.5;
+    }
+    return buffer;
+  }
+
+  function playRainSynth(){
+    const ctx = ensureCtx();
+    const wrapperGain = ctx.createGain(); wrapperGain._isWrapperGain = true;
+    wrapperGain.gain.value = 0.0001;
+    wrapperGain.connect(masterGain);
+
+    const noise1 = ctx.createBufferSource();
+    noise1.buffer = makeNoiseBuffer(ctx, 4); noise1.loop = true;
+    const filter1 = ctx.createBiquadFilter();
+    filter1.type='lowpass'; filter1.frequency.value=1000;
+    const gain1 = ctx.createGain(); gain1.gain.value = 0.7;
+
+    const noise2 = ctx.createBufferSource();
+    noise2.buffer = makeNoiseBuffer(ctx, 3.3); noise2.loop = true;
+    const filter2 = ctx.createBiquadFilter();
+    filter2.type='bandpass'; filter2.frequency.value=3200; filter2.Q.value=0.6;
+    const gain2 = ctx.createGain(); gain2.gain.value = 0.18;
+
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.05;
+    const lfoGain = ctx.createGain(); lfoGain.gain.value = 150;
+    lfo.connect(lfoGain); lfoGain.connect(filter1.frequency);
+
+    noise1.connect(filter1); filter1.connect(gain1); gain1.connect(wrapperGain);
+    noise2.connect(filter2); filter2.connect(gain2); gain2.connect(wrapperGain);
+    noise1.start(); noise2.start(); lfo.start();
+
+    synthNodes = [noise1, filter1, gain1, noise2, filter2, gain2, lfo, lfoGain, wrapperGain];
+    fadeGainTo(wrapperGain, 0.16, 1.8);
+  }
+
+  function playOceanSynth(){
+    const ctx = ensureCtx();
+    const wrapperGain = ctx.createGain(); wrapperGain._isWrapperGain = true;
+    wrapperGain.gain.value = 0.0001;
+    wrapperGain.connect(masterGain);
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = makeNoiseBuffer(ctx, 5); noise.loop = true;
+    const filter = ctx.createBiquadFilter();
+    filter.type='lowpass'; filter.frequency.value=450;
+    const gain = ctx.createGain(); gain.gain.value = 0.85;
+
+    const swell = ctx.createOscillator(); swell.frequency.value = 0.11;
+    const swellGain = ctx.createGain(); swellGain.gain.value = 0.5;
+    const swellOffset = ctx.createConstantSource(); swellOffset.offset.value = 0.55;
+    swell.connect(swellGain); 
+
+    const swellMerge = ctx.createGain();
+    swellGain.connect(swellMerge); swellOffset.connect(swellMerge);
+    swellMerge.connect(gain.gain);
+
+    noise.connect(filter); filter.connect(gain); gain.connect(wrapperGain);
+    noise.start(); swell.start(); swellOffset.start();
+
+    synthNodes = [noise, filter, gain, swell, swellGain, swellOffset, swellMerge, wrapperGain];
+    fadeGainTo(wrapperGain, 0.17, 1.8);
+  }
+
+  function playPianoSynth(){
+    const ctx = ensureCtx();
+    const wrapperGain = ctx.createGain(); wrapperGain._isWrapperGain = true;
+    wrapperGain.gain.value = 0.0001;
+    wrapperGain.connect(masterGain);
+
+    const delay = ctx.createDelay(); delay.delayTime.value = 0.32;
+    const feedback = ctx.createGain(); feedback.gain.value = 0.28;
+    delay.connect(feedback); feedback.connect(delay);
+    delay.connect(wrapperGain);
+
+    const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+    let step = 0;
+    function pluck(){
+      const idx = (step + (Math.random()<0.3 ? 2 : 0)) % scale.length;
+      const freq = scale[idx] * (Math.random()<0.15 ? 0.5 : 1);
+      step = (step + 1) % scale.length;
+      const osc = ctx.createOscillator();
+      const noteGain = ctx.createGain();
+      osc.type = 'triangle'; osc.frequency.value = freq;
+      const now = ctx.currentTime;
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.linearRampToValueAtTime(0.22, now + 0.04);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+      osc.connect(noteGain);
+      noteGain.connect(wrapperGain);
+      noteGain.connect(delay);
+      osc.start(now); osc.stop(now + 2.7);
+    }
+    pluck();
+    pianoTimer = setInterval(pluck, 1900 + Math.random()*500);
+
+    synthNodes = [delay, feedback, wrapperGain];
+    fadeGainTo(wrapperGain, 0.5, 1.5);
+  }
+
+  function tryRealAudio(track){
+    return new Promise((resolve)=>{
+      if(track === 'mute') return resolve(false);
+      let audio = realAudioEls[track];
+      if(!audio){
+        audio = new Audio(REAL_FILES[track]);
+        audio.loop = true;
+        audio.preload = 'auto';
+        realAudioEls[track] = audio;
+      }
+      let settled = false;
+      const onError = ()=>{ if(!settled){ settled = true; resolve(false); } };
+      audio.addEventListener('error', onError, { once:true });
+      audio.volume = 0;
+      audio.play().then(()=>{
+        if(settled) return;
+        settled = true;
+        const target = volume;
+        let v = 0;
+        const steps = 14;
+        const iv = setInterval(()=>{
+          v++; audio.volume = Math.min(target, (target*v)/steps);
+          if(v>=steps) clearInterval(iv);
+        }, 130);
+        resolve(true);
+      }).catch(()=>{ if(!settled){ settled = true; resolve(false); } });
+    });
+  }
+
+  function setTrack(track){
+    const previous = currentTrack;
+    currentTrack = track;
+    document.querySelectorAll('.m-btn').forEach(b=> b.classList.toggle('active', b.dataset.track===track));
+
+    stopSynth(1.3);
+    stopAllRealAudio(0.8);
+
+    if(track === 'mute') return;
+
+    tryRealAudio(track).then(usedReal=>{
+      if(usedReal) return; 
+      if(track !== currentTrack) return; 
+      if(track === 'rain') playRainSynth();
+      else if(track === 'ocean') playOceanSynth();
+      else if(track === 'piano') playPianoSynth();
+    });
+  }
+
+  document.querySelectorAll('.m-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> setTrack(btn.dataset.track));
+  });
+
+  const volSlider = document.getElementById('vol-slider');
+  volSlider.addEventListener('input', ()=>{
+    volume = volSlider.value / 100;
+    if(masterGain) masterGain.gain.value = volume;
+    Object.values(realAudioEls).forEach(a=>{ if(!a.paused) a.volume = volume; });
+  });
+
+  /* ================= GOOD NIGHT / END ================= */
+  document.getElementById('goodnight-btn').addEventListener('click', ()=>{
+    stopSynth(1.5);
+    stopAllRealAudio(1.5);
+    document.querySelectorAll('.m-btn').forEach(b=> b.classList.toggle('active', b.dataset.track==='mute'));
+    currentTrack = 'mute';
+    document.getElementById('star-field').style.opacity = '0';
+    document.getElementById('moon-wrap').classList.add('zoomed');
+    document.getElementById('top-bar').classList.remove('show');
+    document.getElementById('music-bar').classList.remove('show');
+    document.getElementById('action-bar').classList.remove('show');
+    document.getElementById('popup').classList.remove('show');
+    document.getElementById('memory-frame').style.opacity = '0';
+    setTimeout(()=>{
+      document.getElementById('end-overlay').classList.add('show');
+    }, 300);
+  });
+
+})();
+</script>
+</body>
+</html>
